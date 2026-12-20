@@ -178,7 +178,7 @@ def near_boundary(p: float, meta: dict) -> bool:
 def value_text(feature: str, pet: dict, names: dict) -> str:
     """Show the pet's own value next to a factor, in plain words."""
     if feature == "Age":
-        return age_text(pet["Age"]) + " old"
+        return age_words(pet["Age"])
     if feature == "Breed1_grp":
         return names.get("breeds", {}).get(str(pet["Breed1"]), "this breed")
     if feature == "State":
@@ -232,6 +232,13 @@ def assess(pet: dict, models: dict, meta: dict, sponsor: dict | None = None) -> 
 def age_text(months: int) -> str:
     months = int(months)
     return f"{months // 12}-year" if months >= 12 else f"{max(months, 1)}-month"
+
+
+def age_words(months: int) -> str:
+    """'6 years old', '1 year old', '3 months old' for the factor list."""
+    months = int(months)
+    n, unit = (months // 12, "year") if months >= 12 else (max(months, 1), "month")
+    return f"{n} {unit}{'s' if n != 1 else ''} old"
 
 
 def scrub(text: str, limit_words: int = 30) -> str:

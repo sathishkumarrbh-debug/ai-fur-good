@@ -44,6 +44,7 @@ older = pc.assess({**base, "Age": 72, "PhotoAmt": 0, "Name": "Bobby"}, models, m
 post = pc.make_post(older["pet"], "Sponsor Me", meta, sponsor)
 assert "RM 50 a month" in post and "Happy Paws" in post and "https://example.org/sponsor" in post
 assert "6-year-old" in post and "6-year old" not in post, "age wording"
+assert pc.age_words(72) == "6 years old" and pc.age_words(12) == "1 year old" and pc.age_words(3) == "3 months old"
 assert pc.aged(8) == "an 8-month-old" and pc.aged(132) == "an 11-year-old" and pc.aged(24) == "a 2-year-old"
 assert pc.clean_link("javascript:alert(1)") == "" and pc.clean_link("http://x.org") == ""
 assert pc.clean_link("https://x.org/a b") == "", "a link with spaces is left out"

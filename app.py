@@ -1,4 +1,6 @@
 """AI Fur Good: a free helper for shelters. Run with: streamlit run app.py"""
+import time
+
 import streamlit as st
 
 import petcore as pc
@@ -84,7 +86,9 @@ with tab_check:
                     "Dewormed": dew, "Sterilized": ster, "Health": health, "Quantity": qty, "Fee": fee,
                     "State": state, "VideoAmt": videos, "PhotoAmt": photos, "Description": desc}
         st.session_state["pet"] = form_pet
+        started = time.perf_counter()
         st.session_state["result"] = pc.assess(form_pet, models, meta)
+        st.session_state["check_ms"] = (time.perf_counter() - started) * 1000
 
     result = st.session_state.get("result")
     if result:
@@ -95,6 +99,8 @@ with tab_check:
             st.subheader(f"{result['tier']}")
             st.metric(meta["labels"]["chance"], f"{round(result['chance'] * 100)}%")
             st.write(result["tier_text"])
+            if st.session_state.get("check_ms"):
+                st.caption(f"Model ready: this check took {st.session_state['check_ms']:.0f} ms.")
             if result["near_boundary"]:
                 st.info(meta["labels"]["near_boundary"])
             st.markdown("**" + meta["labels"]["factors"] + "**")

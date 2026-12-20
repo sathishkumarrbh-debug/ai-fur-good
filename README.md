@@ -18,8 +18,13 @@ Estimates describe past patterns, not promises. Posts and posters are drafts for
   Fast Mover 31%, Boost Candidate 46%, Sponsor Me 71%.
 
 ## Live demo
-Live app: (link added after deployment). It runs on Streamlit Community Cloud's free tier, so after a quiet
-spell the first visit can take about a minute to wake up.
+Live app: https://ai-fur-good.streamlit.app (free, no login).
+
+It runs on Streamlit Community Cloud's free tier. If nobody has used it for about 12 hours it goes to sleep:
+press "Yes, get this app back up!" and it is ready in about a minute. If a build ever fails on Python 3.13,
+the app can be redeployed on Python 3.12 with the same pinned packages.
+
+![smoke test](https://github.com/sathishkumarrbh-debug/ai-fur-good/actions/workflows/smoke-test.yml/badge.svg)
 
 ## Run it on your own computer (Python 3.13)
 ```
@@ -34,7 +39,11 @@ streamlit run app.py
   PetFinder.my - AI Fur Good competition data attached. It writes `adoption_model_v3.joblib` and `model_meta_v3.json`.
 - The app ships the same model saved with `joblib` compress=3 (31 MB to 8.7 MB). On 300 made-up pets the
   compressed model gave the same estimates (largest difference 2e-16) and the same tiers.
+- Training environment: `training/requirements-train.txt`. Random seeds: 7 for the outer rescuer split
+  (20% of rescuers kept as the untouched test set), 42 for the inner folds and both models.
 - Inference: `petcore.py` (used by `app.py` and `demo.py`). Library versions are pinned in `requirements.txt`.
+- Model file check: SHA-256 of `adoption_model_v3.joblib` is
+  `48887fc40a677e259ee5f3859ba4db9c8305ce292d1aaf09b2b13c0b831ee9b6`.
 
 ## Files
 - `training/train_day3.py` training code (needs the competition data on Kaggle)
@@ -58,5 +67,5 @@ The "pledge" button is a demo only: no payment is taken and nothing is stored.
 ## Data, rules and licences
 - No PetFinder.my competition data files are in this repository. The training code reads them only on Kaggle.
 - The app never scrapes or queries the live PetFinder.my website or app; it uses only the details the shelter types in.
-- Code: MIT licence (see `LICENSE`). Written documentation (this README): CC BY 4.0.
+- Code: MIT licence (see `LICENSE`). Written documentation (this README): CC BY 4.0 (see `LICENSE-docs.md`).
 - Fonts in `assets/`: DejaVu fonts, under their own free licence (`assets/LICENSE_DEJAVU.txt`).
