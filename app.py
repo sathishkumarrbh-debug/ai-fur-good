@@ -19,23 +19,29 @@ breed_names = {int(k): v for k, v in names.get("breeds", {}).items()}
 state_names = {int(k): v for k, v in names.get("states", {}).items()}
 
 FIELD_KEYS = list(pc.DEFAULTS)
+def fill_fields(pet: dict):
+    """Put a pet's values straight into the form widgets' state, so an example button really refills the form."""
+    for key in FIELD_KEYS:
+        st.session_state["f_" + key] = pet[key] if isinstance(pet[key], str) else int(pet[key])
+
+
 if "pet" not in st.session_state:
     st.session_state["pet"] = dict(pc.DEMO_PETS["Puppy with photos"])
+if "f_Type" not in st.session_state:
+    fill_fields(st.session_state["pet"])
 
 
 def set_demo(name: str):
     st.session_state["pet"] = dict(pc.DEMO_PETS[name])
     st.session_state.pop("result", None)
-    for key in FIELD_KEYS:
-        st.session_state.pop("f_" + key, None)
+    fill_fields(st.session_state["pet"])
 
 
 def pick(label, key, options, pet, help_text=None):
     codes = list(options)
-    current = pet.get(key, codes[0])
-    index = codes.index(current) if current in codes else 0
-    return st.selectbox(label, codes, index=index, format_func=lambda c: options[c], key="f_" + key,
-                        help=help_text)
+    if st.session_state.get("f_" + key) not in codes:
+        st.session_state["f_" + key] = codes[0]
+    return st.selectbox(label, codes, format_func=lambda c: options[c], key="f_" + key, help=help_text)
 
 
 st.title("🐾 AI Fur Good")
@@ -55,8 +61,8 @@ with tab_check:
         c1, c2, c3 = st.columns(3)
         with c1:
             type_ = pick("Dog or cat", "Type", pc.CHOICES["Type"], pet)
-            name = st.text_input("Name", value=pet["Name"], max_chars=40, key="f_Name")
-            age = st.number_input("Age in months", 0, 255, int(pet["Age"]), key="f_Age")
+            name = st.text_input("Name", max_chars=40, key="f_Name")
+            age = st.number_input("Age in months", 0, 255, key="f_Age")
             breed_options = {**{b: breed_names.get(b, f"Breed {b}") for b in meta["common_breeds"]},
                              0: "Other or not sure"}
             breed = pick("Main breed", "Breed1", breed_options, pet)
@@ -72,11 +78,11 @@ with tab_check:
         with c3:
             state_options = state_names or {pet["State"]: str(pet["State"])}
             state = pick("State", "State", state_options, pet)
-            qty = st.number_input("Pets in this listing", 1, 20, int(pet["Quantity"]), key="f_Quantity")
-            fee = st.number_input("Adoption fee (RM)", 0, 3000, int(pet["Fee"]), key="f_Fee")
-            photos = st.number_input("Number of photos", 0, 30, int(pet["PhotoAmt"]), key="f_PhotoAmt")
-            videos = st.number_input("Number of videos", 0, 8, int(pet["VideoAmt"]), key="f_VideoAmt")
-        desc = st.text_area("Short description (no phone numbers or addresses please)", value=pet["Description"],
+            qty = st.number_input("Pets in this listing", 1, 20, key="f_Quantity")
+            fee = st.number_input("Adoption fee (RM)", 0, 3000, key="f_Fee")
+            photos = st.number_input("Number of photos", 0, 30, key="f_PhotoAmt")
+            videos = st.number_input("Number of videos", 0, 8, key="f_VideoAmt")
+        desc = st.text_area("Short description (no phone numbers or addresses please)",
                             max_chars=pc.MAX_DESCRIPTION_CHARS, key="f_Description")
         submitted = st.form_submit_button("Check this pet", type="primary")
 
