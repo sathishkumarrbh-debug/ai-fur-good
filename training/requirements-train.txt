@@ -1,0 +1,8 @@
+# Environment used to train the model (Kaggle notebook, Python 3.13, CPU only, about 1 minute)
+lightgbm==4.6.0
+scikit-learn==1.6.1
+pandas==2.3.3
+numpy==2.1.3
+joblib==1.6.0
+# matplotlib is used only for the two check charts; the version in Kaggle's Python 3.13 image works
+matplotlib
