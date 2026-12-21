@@ -10,6 +10,10 @@ Enter a pet's details and get, in under a minute:
 
 Estimates describe past patterns, not promises. Posts and posters are drafts for the shelter to check.
 
+![Demo: a made-up older dog is checked, lands in Sponsor Me, gets a sponsorship post and poster](assets/demo.gif)
+
+*Demo with a made-up pet. Percentages are estimated chances of a slow adoption.*
+
 ## How it was checked
 - Model: average of a LightGBM and a Random Forest classifier, using only details a shelter types in.
 - 20% of rescuers were kept completely aside and used once at the end:
