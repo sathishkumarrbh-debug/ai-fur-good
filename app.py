@@ -26,7 +26,7 @@ st.markdown(f"""
 @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Lilita+One&display=swap');
 .afg-display, .afg-card .tier, h1, h2, h3 {{font-family: 'Lilita One', 'Trebuchet MS', 'Segoe UI', sans-serif !important; font-weight: 400 !important; letter-spacing: 0.3px;}}
 .afg-header .name {{font-family: 'Pacifico', 'Brush Script MT', cursive !important;}}
-.block-container {{padding-top: 1.2rem; padding-bottom: 3rem; max-width: 1200px;}}
+.block-container {{padding-top: 3.6rem; padding-bottom: 3rem; max-width: 1200px;}}
 h1, h2, h3 {{color: {TEAL};}}
 .afg-header {{display: flex; gap: 16px; align-items: center; background: {TEAL}; color: #fff;
   border-radius: 18px; padding: 14px 20px; margin-bottom: 10px;}}
