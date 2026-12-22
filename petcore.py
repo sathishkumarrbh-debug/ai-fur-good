@@ -400,7 +400,7 @@ def impact(pets_per_month: int, sponsor_share: float, response_rate: float, amou
 
 COST_TABLE = [
     ("Paid AI services (APIs)", "None. The model runs inside the app."),
-    ("Hosting", "Free tier of a small Python host, within its limits (it may sleep when idle); confirmed at deployment."),
-    ("Model size", "About 31 MB, loaded once and shared by all visitors."),
-    ("Estimated cost per 1,000 users", "USD 0 in API or model fees; hosting about USD 0 on a free tier. Measured after deployment."),
+    ("Hosting", "Streamlit Community Cloud free tier (it may sleep after long idle time; the first visit then wakes it)."),
+    ("Model size", "8.7 MB file, loaded once and shared by all visitors."),
+    ("Speed and cost per 1,000 checks", "About 0.2 s per check on the live app (measured Dec 2026). USD 0 in API or model fees and USD 0 hosting on the free tier."),
 ]
