@@ -18,8 +18,10 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
-MODEL_PATH = HERE / "adoption_model_v3.joblib"
-META_PATH = HERE / "model_meta_v3.json"
+# The newest model in the folder is used: v4 (reads the description wording) if present, else v3
+MODEL_PATH = next((p for p in (HERE / "adoption_model_v4.joblib", HERE / "adoption_model_v3.joblib") if p.exists()),
+                  HERE / "adoption_model_v3.joblib")
+META_PATH = HERE / MODEL_PATH.name.replace("adoption_model_", "model_meta_").replace(".joblib", ".json")
 FONT_PATH = HERE / "assets" / "DejaVuSans.ttf"
 BOLD_FONT_PATH = HERE / "assets" / "DejaVuSans-Bold.ttf"
 
@@ -87,8 +89,10 @@ CONTACT_PATTERN = re.compile(r"\S+@\S+|\+?\d[\d\s().-]{6,}\d")
 
 def load(model_path: Path = MODEL_PATH, meta_path: Path = META_PATH):
     """Load the frozen model bundle and its settings."""
+    global _TEXT_MODEL
     models = joblib.load(model_path)
     meta = json.loads(Path(meta_path).read_text())
+    _TEXT_MODEL = models.get("text_model")
     return models, meta
 
 
@@ -102,9 +106,10 @@ def check_inputs(pet: dict, meta: dict):
             clean[key] = pet[key]
     for key in ("Name", "Description"):
         clean[key] = str(clean[key] or "")
-    if len(clean["Description"]) > MAX_DESCRIPTION_CHARS:
-        clean["Description"] = clean["Description"][:MAX_DESCRIPTION_CHARS]
-        warnings.append(f"The description was shortened to {MAX_DESCRIPTION_CHARS} characters.")
+    limit = meta.get("max_text_chars", MAX_DESCRIPTION_CHARS)
+    if len(clean["Description"]) > limit:
+        clean["Description"] = clean["Description"][:limit]
+        warnings.append(f"The description was shortened to {limit} characters.")
     for key, (low, high) in meta["input_limits"].items():
         try:
             value = float(clean[key])
@@ -129,19 +134,41 @@ def check_inputs(pet: dict, meta: dict):
     return clean, warnings
 
 
-def featurize(pets: pd.DataFrame) -> pd.DataFrame:
+_TEXT_MODEL = None  # set by load(); the description-wording model of the v4 bundle
+
+
+def _nonlatin_share(text: str) -> float:
+    return sum(ord(ch) > 0x24F for ch in text) / len(text) if text else 0.0
+
+
+def featurize(pets: pd.DataFrame, meta: dict | None = None, text_model=None) -> pd.DataFrame:
     """The same derived features the model was trained with."""
-    return pets.assign(
+    limit = (meta or {}).get("max_text_chars")
+    text = pets["Description"].fillna("").astype(str)
+    if limit:
+        text = text.str.slice(0, limit)
+    out = pets.assign(
         mixed_breed=((pets["Breed2"] > 0) | (pets["Breed1"] == 307)).astype(int),
         is_free=(pets["Fee"] == 0).astype(int),
         has_name=(pets["Name"].fillna("").astype(str).str.len() > 2).astype(int),
-        desc_words=pets["Description"].fillna("").astype(str).str.split().str.len(),
+        desc_words=text.str.split().str.len(),
     )
+    features = (meta or {}).get("features", [])
+    if "desc_chars" in features:
+        out["desc_chars"] = text.str.len()
+    if "nonlatin_share" in features:
+        out["nonlatin_share"] = text.map(_nonlatin_share)
+    if "need_flag" in features:
+        out["need_flag"] = text.str.lower().str.contains(meta["flag_words"], regex=True).astype(int)
+    if "text_score" in features:
+        model = text_model if text_model is not None else _TEXT_MODEL
+        out["text_score"] = model.predict_proba(text)[:, 1]
+    return out
 
 
-def to_frame(pets: list[dict], meta: dict) -> pd.DataFrame:
+def to_frame(pets: list[dict], meta: dict, text_model=None) -> pd.DataFrame:
     """Model input table with the exact columns and categories used in training."""
-    raw = featurize(pd.DataFrame(pets))
+    raw = featurize(pd.DataFrame(pets), meta, text_model)
     raw["Breed1_grp"] = raw["Breed1"].where(raw["Breed1"].isin(meta["common_breeds"]), -1)
     cat_types = {c: pd.CategoricalDtype(meta["categories"][c]) for c in meta["categorical"]}
     return raw[meta["features"]].astype(cat_types)
@@ -166,13 +193,35 @@ def predict_slow(X: pd.DataFrame, models: dict, meta: dict) -> np.ndarray:
     return p
 
 
-def tier_of(p: float, meta: dict) -> str:
+def cutoffs(meta: dict, pet_type: int | None = None) -> tuple[float, float]:
+    """Tier cut-offs; v4 models may use a lower Sponsor Me cut-off for cats (chosen on development data)."""
     low, high = meta["tier_cutoffs"]
+    if pet_type == 2 and meta.get("cat_sponsor_cutoff") is not None:
+        high = meta["cat_sponsor_cutoff"]
+    return low, high
+
+
+def tier_of(p: float, meta: dict, pet_type: int | None = None) -> str:
+    low, high = cutoffs(meta, pet_type)
     return meta["tiers"][0] if p < low else meta["tiers"][1] if p < high else meta["tiers"][2]
 
 
-def near_boundary(p: float, meta: dict) -> bool:
-    return any(abs(p - c) < meta["near_boundary_band"] for c in meta["tier_cutoffs"])
+def near_boundary(p: float, meta: dict, pet_type: int | None = None) -> bool:
+    return any(abs(p - c) < meta["near_boundary_band"] for c in cutoffs(meta, pet_type))
+
+
+TEXT_KEY = "description wording"
+
+
+def reason_contribs(row: np.ndarray, meta: dict) -> pd.Series:
+    """Contributions per reason. Text parts (v4) are added up into one reason, 'description wording'."""
+    contrib = pd.Series(row, index=meta["features"])
+    parts = [f for f in meta.get("text_parts", []) if f in contrib.index]
+    allowed = [f for f in meta["features"] if f not in parts and meta["reason_groups"].get(f) != "can change"]
+    out = contrib[allowed]
+    if parts:
+        out = pd.concat([out, pd.Series({TEXT_KEY: contrib[parts].sum()})])
+    return out
 
 
 def value_text(feature: str, pet: dict, names: dict) -> str:
@@ -194,28 +243,33 @@ def value_text(feature: str, pet: dict, names: dict) -> str:
 
 def top_factors(X: pd.DataFrame, pet: dict, models: dict, meta: dict, k: int = 3) -> list[str]:
     """Top factors influencing this estimate, from fixed facts and care info only."""
-    contrib = pd.Series(models["explainer"].predict(X, pred_contrib=True)[0, :-1], index=meta["features"])
-    allowed = [f for f in meta["features"] if meta["reason_groups"][f] != "can change"]
-    chosen = contrib[allowed].abs().sort_values(ascending=False).index[:k]
-    names = meta.get("names", {})
-    return [f"{meta['reason_names'][f].capitalize()} ({value_text(f, pet, names)}) "
-            f"{'adds to' if contrib[f] > 0 else 'shortens'} the estimated wait" for f in chosen]
+    contrib = reason_contribs(models["explainer"].predict(X, pred_contrib=True)[0, :-1], meta)
+    chosen = contrib.abs().sort_values(ascending=False).index[:k]
+    return [reason_text(f, contrib[f], pet, meta) + " the estimated wait" for f in chosen]
+
+
+def reason_text(f: str, value: float, pet: dict, meta: dict) -> str:
+    """'Age (6 years old) adds to' style text for one reason."""
+    direction = "adds to" if value > 0 else "shortens"
+    if f == TEXT_KEY:
+        return f"Description wording ({'no description yet' if not pet.get('Description') else 'your text'}) {direction}"
+    return f"{meta['reason_names'][f].capitalize()} ({value_text(f, pet, meta.get('names', {}))}) {direction}"
 
 
 def assess(pet: dict, models: dict, meta: dict, sponsor: dict | None = None) -> dict:
     """Everything the result card needs for one pet."""
     clean, warnings = check_inputs(pet, meta)
-    X = to_frame([clean], meta)
+    X = to_frame([clean], meta, models.get("text_model"))
     p = float(predict_slow(X, models, meta)[0])
-    tier = tier_of(p, meta)
+    tier = tier_of(p, meta, clean["Type"])
     result = {
         "pet": clean, "warnings": warnings, "chance": p, "tier": tier,
-        "tier_text": meta["tier_text"][tier], "near_boundary": near_boundary(p, meta),
+        "tier_text": meta["tier_text"][tier], "near_boundary": near_boundary(p, meta, clean["Type"]),
         "factors": top_factors(X, clean, models, meta), "actions": list(TIER_ACTIONS[tier]),
         "photo_whatif": None, "photo_tips": meta["photo_tips"],
     }
     if clean["PhotoAmt"] == 0:
-        p1 = float(predict_slow(to_frame([{**clean, "PhotoAmt": 1}], meta), models, meta)[0])
+        p1 = float(predict_slow(to_frame([{**clean, "PhotoAmt": 1}], meta, models.get("text_model")), models, meta)[0])
         result["photo_whatif"] = {"with_one_photo": p1, "now": p,
                                   "text": meta["labels"]["photo_whatif"].format(
                                       p1=round(p1 * 100), p0=round(p * 100))

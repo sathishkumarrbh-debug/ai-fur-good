@@ -227,7 +227,7 @@ with tab_check:
             with b2:
                 ster = pick("Sterilised", "Sterilized", pc.CHOICES["Sterilized"])
             desc = st.text_area("Short description (no phone numbers or addresses please)",
-                                max_chars=pc.MAX_DESCRIPTION_CHARS, key="f_Description", height=90,
+                                max_chars=meta.get("max_text_chars", pc.MAX_DESCRIPTION_CHARS), key="f_Description", height=90,
                                 help="A few clear sentences about personality and needs help. Longer is not automatically better.")
             with st.expander("More details (optional: 11 more fields with sensible values already filled in)"):
                 st.caption(assumed_line())
@@ -475,6 +475,12 @@ with tab_dash:
 
         st.subheader("Sponsorship goals")
         sponsor_rows = ranked[ranked["tier"] == "Sponsor Me"]
+        goal_order = st.radio("Order", ["Highest chance of a long wait", "Most RM still needed first"],
+                              horizontal=True, key="d_goal_sort", label_visibility="collapsed")
+        if goal_order == "Most RM still needed first" and not sponsor_rows.empty:
+            still = (sponsor_rows["monthly_goal_rm"] - sponsor_rows["raised_rm"]).clip(lower=0)
+            sponsor_rows = sponsor_rows.assign(_still=still.values).sort_values(
+                ["_still", "chance"], ascending=[False, False], kind="stable")
         if sponsor_rows.empty:
             st.info("No pet is in the Sponsor Me group right now.")
         else:
@@ -540,7 +546,9 @@ with tab_impact:
     m3.metric("Staff hours saved (scenario)", f"{out['staff_hours_saved']:.1f}")
     m4.metric("Monthly sponsorships (scenario, RM)", f"{out['scenario_funds']:,.0f}")
     st.subheader("Running cost")
-    st.table({"Item": [r[0] for r in pc.COST_TABLE], "Detail": [r[1] for r in pc.COST_TABLE]})
+    cost_rows = [(k, f"{meta['model_mb']} MB file, loaded once and shared by all visitors.")
+                 if k == "Model size" and meta.get("model_mb") else (k, v) for k, v in pc.COST_TABLE]
+    st.table({"Item": [r[0] for r in cost_rows], "Detail": [r[1] for r in cost_rows]})
 
 with tab_about:
     st.subheader("How the estimate was checked")
@@ -553,6 +561,8 @@ with tab_about:
     st.write("Share of pets that really waited 31+ days or were not adopted, on those unseen rescuers: "
              + ", ".join(f"{k} {round(v * 100)}%" for k, v in shares.items()) + ".")
     st.write(meta["recall_note"])
+    if meta.get("model_change_note"):
+        st.write(meta["model_change_note"])
     st.subheader("Limitations")
     for line in meta["limitations"]:
         st.write("- " + line)

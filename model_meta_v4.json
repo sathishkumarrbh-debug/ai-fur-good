@@ -1,0 +1,656 @@
+{
+  "features": [
+    "Type",
+    "Breed1_grp",
+    "Gender",
+    "Color1",
+    "MaturitySize",
+    "FurLength",
+    "Vaccinated",
+    "Dewormed",
+    "Sterilized",
+    "Health",
+    "State",
+    "Age",
+    "Quantity",
+    "Fee",
+    "is_free",
+    "PhotoAmt",
+    "VideoAmt",
+    "has_name",
+    "desc_words",
+    "mixed_breed",
+    "text_score"
+  ],
+  "categorical": [
+    "Type",
+    "Breed1_grp",
+    "Gender",
+    "Color1",
+    "MaturitySize",
+    "FurLength",
+    "Vaccinated",
+    "Dewormed",
+    "Sterilized",
+    "Health",
+    "State"
+  ],
+  "numeric": [
+    "Age",
+    "Quantity",
+    "Fee",
+    "is_free",
+    "PhotoAmt",
+    "VideoAmt",
+    "has_name",
+    "desc_words",
+    "mixed_breed",
+    "text_score"
+  ],
+  "common_breeds": [
+    20,
+    26,
+    60,
+    69,
+    75,
+    76,
+    78,
+    103,
+    109,
+    119,
+    128,
+    141,
+    152,
+    173,
+    179,
+    189,
+    195,
+    205,
+    206,
+    213,
+    218,
+    241,
+    243,
+    247,
+    251,
+    254,
+    264,
+    265,
+    266,
+    276,
+    283,
+    285,
+    289,
+    292,
+    299,
+    303,
+    306,
+    307
+  ],
+  "categories": {
+    "Type": [
+      1,
+      2
+    ],
+    "Breed1_grp": [
+      -1,
+      20,
+      26,
+      60,
+      69,
+      75,
+      76,
+      78,
+      103,
+      109,
+      119,
+      128,
+      141,
+      152,
+      173,
+      179,
+      189,
+      195,
+      205,
+      206,
+      213,
+      218,
+      241,
+      243,
+      247,
+      251,
+      254,
+      264,
+      265,
+      266,
+      276,
+      283,
+      285,
+      289,
+      292,
+      299,
+      303,
+      306,
+      307
+    ],
+    "Gender": [
+      1,
+      2,
+      3
+    ],
+    "Color1": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "MaturitySize": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "FurLength": [
+      1,
+      2,
+      3
+    ],
+    "Vaccinated": [
+      1,
+      2,
+      3
+    ],
+    "Dewormed": [
+      1,
+      2,
+      3
+    ],
+    "Sterilized": [
+      1,
+      2,
+      3
+    ],
+    "Health": [
+      1,
+      2,
+      3
+    ],
+    "State": [
+      41324,
+      41325,
+      41326,
+      41327,
+      41330,
+      41332,
+      41335,
+      41336,
+      41342,
+      41345,
+      41361,
+      41367,
+      41401,
+      41415
+    ]
+  },
+  "onehot_columns": [
+    "Age",
+    "Quantity",
+    "Fee",
+    "is_free",
+    "PhotoAmt",
+    "VideoAmt",
+    "has_name",
+    "desc_words",
+    "mixed_breed",
+    "text_score",
+    "Type_1",
+    "Type_2",
+    "Breed1_grp_-1",
+    "Breed1_grp_20",
+    "Breed1_grp_26",
+    "Breed1_grp_60",
+    "Breed1_grp_69",
+    "Breed1_grp_75",
+    "Breed1_grp_76",
+    "Breed1_grp_78",
+    "Breed1_grp_103",
+    "Breed1_grp_109",
+    "Breed1_grp_119",
+    "Breed1_grp_128",
+    "Breed1_grp_141",
+    "Breed1_grp_152",
+    "Breed1_grp_173",
+    "Breed1_grp_179",
+    "Breed1_grp_189",
+    "Breed1_grp_195",
+    "Breed1_grp_205",
+    "Breed1_grp_206",
+    "Breed1_grp_213",
+    "Breed1_grp_218",
+    "Breed1_grp_241",
+    "Breed1_grp_243",
+    "Breed1_grp_247",
+    "Breed1_grp_251",
+    "Breed1_grp_254",
+    "Breed1_grp_264",
+    "Breed1_grp_265",
+    "Breed1_grp_266",
+    "Breed1_grp_276",
+    "Breed1_grp_283",
+    "Breed1_grp_285",
+    "Breed1_grp_289",
+    "Breed1_grp_292",
+    "Breed1_grp_299",
+    "Breed1_grp_303",
+    "Breed1_grp_306",
+    "Breed1_grp_307",
+    "Gender_1",
+    "Gender_2",
+    "Gender_3",
+    "Color1_1",
+    "Color1_2",
+    "Color1_3",
+    "Color1_4",
+    "Color1_5",
+    "Color1_6",
+    "Color1_7",
+    "MaturitySize_1",
+    "MaturitySize_2",
+    "MaturitySize_3",
+    "MaturitySize_4",
+    "FurLength_1",
+    "FurLength_2",
+    "FurLength_3",
+    "Vaccinated_1",
+    "Vaccinated_2",
+    "Vaccinated_3",
+    "Dewormed_1",
+    "Dewormed_2",
+    "Dewormed_3",
+    "Sterilized_1",
+    "Sterilized_2",
+    "Sterilized_3",
+    "Health_1",
+    "Health_2",
+    "Health_3",
+    "State_41324",
+    "State_41325",
+    "State_41326",
+    "State_41327",
+    "State_41330",
+    "State_41332",
+    "State_41335",
+    "State_41336",
+    "State_41342",
+    "State_41345",
+    "State_41361",
+    "State_41367",
+    "State_41401",
+    "State_41415"
+  ],
+  "model": "Blend: LightGBM binary + RF",
+  "components": {
+    "LightGBM binary": {
+      "table": "cat",
+      "slow_classes": [
+        1
+      ]
+    },
+    "Random Forest binary": {
+      "table": "onehot",
+      "slow_classes": [
+        1
+      ]
+    }
+  },
+  "calibration": "raw",
+  "tiers": [
+    "Fast Mover",
+    "Boost Candidate",
+    "Sponsor Me"
+  ],
+  "tier_cutoffs": [
+    0.3900613884180998,
+    0.5908172377178624
+  ],
+  "near_boundary_band": 0.03,
+  "input_limits": {
+    "Age": [
+      0,
+      255
+    ],
+    "Quantity": [
+      1,
+      20
+    ],
+    "Fee": [
+      0,
+      3000
+    ],
+    "PhotoAmt": [
+      0,
+      30
+    ],
+    "VideoAmt": [
+      0,
+      8
+    ]
+  },
+  "reason_names": {
+    "Type": "dog or cat",
+    "Breed1_grp": "breed",
+    "Gender": "gender",
+    "Color1": "main colour",
+    "MaturitySize": "adult size",
+    "FurLength": "fur length",
+    "Vaccinated": "vaccinated or not",
+    "Dewormed": "dewormed or not",
+    "Sterilized": "sterilised or not",
+    "Health": "health",
+    "State": "state",
+    "Age": "age",
+    "Quantity": "number of pets in the listing",
+    "Fee": "adoption fee",
+    "is_free": "free adoption",
+    "PhotoAmt": "number of photos",
+    "VideoAmt": "videos",
+    "has_name": "has a name",
+    "desc_words": "description length",
+    "mixed_breed": "mixed breed",
+    "text_score": "description wording"
+  },
+  "reason_groups": {
+    "Age": "fixed fact",
+    "Breed1_grp": "fixed fact",
+    "Type": "fixed fact",
+    "Gender": "fixed fact",
+    "Color1": "fixed fact",
+    "MaturitySize": "fixed fact",
+    "FurLength": "fixed fact",
+    "Quantity": "fixed fact",
+    "State": "fixed fact",
+    "mixed_breed": "fixed fact",
+    "Vaccinated": "care info",
+    "Dewormed": "care info",
+    "Sterilized": "care info",
+    "Health": "care info",
+    "PhotoAmt": "can change",
+    "VideoAmt": "can change",
+    "has_name": "can change",
+    "desc_words": "can change",
+    "Fee": "can change",
+    "is_free": "can change",
+    "text_score": "can change"
+  },
+  "photo_tips": [
+    "Add at least one clear photo first: in past listings, pets with no photo waited much longer.",
+    "Show the face at eye level, in daylight or bright light.",
+    "Use a plain background, without cage bars or clutter if you can.",
+    "Add one full-body photo and one that shows personality (playing, cuddling).",
+    "Keep it honest: no heavy filters."
+  ],
+  "post_templates": {
+    "Fast Mover": "Meet {name}! {name} is a {age} old {kind} looking for a loving home. {about} Interested? Contact the shelter through its official page to arrange a visit.",
+    "Boost Candidate": "Please help us share! {name}, a {age} old {kind}, is waiting for a home. {about} A share or a small donation helps us give {name} more visibility and care until adoption day.",
+    "Sponsor Me": "Sponsor {name}! {name} is a {age} old {kind} who may wait longer than most for a home. {about} A small sponsorship covers food, vet care and extra promotion so {name} gets noticed. Every share helps too."
+  },
+  "post_footer": "[Draft: please check and approve before posting. Add your shelter's own official donation link. Donors: please check the shelter is real before giving.]",
+  "limitations": [
+    "Built from past PetFinder.my listings in Malaysia; other shelters, places and years may differ.",
+    "The chance shows a pattern from past listings, not why one pet waits or what will happen to it.",
+    "Tiers are relative priority for promotion and fundraising, not a judgement of any animal.",
+    "The photo what-if is a model estimate from past patterns, not a guarantee.",
+    "Posts are drafts; the shelter checks and approves every word and adds its own donation link."
+  ],
+  "test_scores_untouched_rescuers": {
+    "ROC-AUC": 0.6988,
+    "PR-AUC": 0.6928,
+    "Brier": 0.2198,
+    "log loss": 0.6299
+  },
+  "test_slow_share_per_tier": {
+    "Fast Mover": 0.308,
+    "Boost Candidate": 0.44,
+    "Sponsor Me": 0.71
+  },
+  "label": "slow = adopted after 31+ days or not adopted after 100 days",
+  "labels": {
+    "chance": "Estimated chance of a slow adoption (31+ days or not adopted), based on past listings",
+    "factors": "Top 3 factors influencing this estimate (they describe the model, not proven causes; explained with the LightGBM part of the blend)",
+    "photo_whatif": "Model scenario estimate with 1 clear photo: {p1}% instead of {p0}%. A past pattern, not a proven or guaranteed effect.",
+    "photo_ok": "Good, this listing already has a photo. The photo tips can help make it even clearer.",
+    "near_boundary": "Borderline: close to the next tier, so treat both tiers as possible."
+  },
+  "tier_text": {
+    "Fast Mover": "Lower estimated wait than most pets. It still needs the same care and a good listing.",
+    "Boost Candidate": "Middle group: extra sharing and a clearer listing may help it get noticed.",
+    "Sponsor Me": "Higher estimated wait: a good candidate for sponsorship and extra promotion. This is a priority for support, not a judgement of the animal."
+  },
+  "out_of_range": "warn the shelter, then use the nearest allowed value",
+  "naive_baseline_test": {
+    "Brier": 0.25,
+    "log loss": 0.693
+  },
+  "recall_note": "Sponsor Me catches about 50% of slow pets (precision 0.71), so pets in other tiers can still wait long. Cats use a lower Sponsor Me cut-off (chosen on development data only), so about 43% of slow cats are caught instead of 33%.",
+  "library_versions": {
+    "lightgbm": "4.6.0",
+    "scikit-learn": "1.6.1",
+    "pandas": "2.3.3",
+    "numpy": "2.1.3",
+    "joblib": "1.6.0"
+  },
+  "names": {
+    "breeds": {
+      "20": "Beagle",
+      "26": "Belgian Shepherd Malinois",
+      "60": "Chihuahua",
+      "69": "Cocker Spaniel",
+      "75": "Dachshund",
+      "76": "Dalmatian",
+      "78": "Doberman Pinscher",
+      "103": "German Shepherd Dog",
+      "109": "Golden Retriever",
+      "119": "Husky",
+      "128": "Jack Russell Terrier",
+      "141": "Labrador Retriever",
+      "152": "Miniature Pinscher",
+      "173": "Pit Bull Terrier",
+      "179": "Poodle",
+      "189": "Rottweiler",
+      "195": "Schnauzer",
+      "205": "Shih Tzu",
+      "206": "Siberian Husky",
+      "213": "Spitz",
+      "218": "Terrier",
+      "307": "Mixed Breed",
+      "241": "Abyssinian",
+      "243": "American Shorthair",
+      "247": "Bengal",
+      "251": "British Shorthair",
+      "254": "Calico",
+      "264": "Domestic Long Hair",
+      "265": "Domestic Medium Hair",
+      "266": "Domestic Short Hair",
+      "276": "Maine Coon",
+      "283": "Oriental Short Hair",
+      "285": "Persian",
+      "289": "Russian Blue",
+      "292": "Siamese",
+      "299": "Tabby",
+      "303": "Tortoiseshell",
+      "306": "Tuxedo"
+    },
+    "states": {
+      "41336": "Johor",
+      "41325": "Kedah",
+      "41367": "Kelantan",
+      "41401": "Kuala Lumpur",
+      "41415": "Labuan",
+      "41324": "Melaka",
+      "41332": "Negeri Sembilan",
+      "41335": "Pahang",
+      "41330": "Perak",
+      "41380": "Perlis",
+      "41327": "Pulau Pinang",
+      "41345": "Sabah",
+      "41342": "Sarawak",
+      "41326": "Selangor",
+      "41361": "Terengganu"
+    }
+  },
+  "cat_sponsor_cutoff": 0.55,
+  "feature_set": "B. + text score",
+  "text_C": 0.3,
+  "max_text_chars": 3000,
+  "flag_words": "urgent|injur|sick|pregnan|blind|lame|disab|paraly|abandon|stray",
+  "text_parts": [
+    "desc_words",
+    "text_score"
+  ],
+  "model_mb": 9.7,
+  "version": 4,
+  "model_change_note": "New in this version: the model also reads the description wording (a small text model trained on past listings). On the same unseen rescuers ROC-AUC went from 0.695 to 0.699 and log loss from 0.632 to 0.630; the gain is small and its 95% range still includes zero.",
+  "step3_results": {
+    "ablation_dev": {
+      "A. Day 3 model (no text)": {
+        "ROC-AUC": 0.6828,
+        "PR-AUC": 0.6754,
+        "Brier": 0.2246,
+        "log loss": 0.6405,
+        "AUC fold spread": 0.0091,
+        "cats ROC-AUC": 0.6708,
+        "dogs ROC-AUC": 0.6841
+      },
+      "B. + text score": {
+        "ROC-AUC": 0.689,
+        "PR-AUC": 0.6777,
+        "Brier": 0.223,
+        "log loss": 0.6369,
+        "AUC fold spread": 0.0055,
+        "cats ROC-AUC": 0.6759,
+        "dogs ROC-AUC": 0.6911
+      },
+      "C. + text score, length, script": {
+        "ROC-AUC": 0.6879,
+        "PR-AUC": 0.6787,
+        "Brier": 0.2232,
+        "log loss": 0.6372,
+        "AUC fold spread": 0.0058,
+        "cats ROC-AUC": 0.674,
+        "dogs ROC-AUC": 0.6908
+      },
+      "D. C + need words flag": {
+        "ROC-AUC": 0.6884,
+        "PR-AUC": 0.6791,
+        "Brier": 0.223,
+        "log loss": 0.6369,
+        "AUC fold spread": 0.0062,
+        "cats ROC-AUC": 0.6756,
+        "dogs ROC-AUC": 0.6904
+      },
+      "E. C + 32 SVD text numbers": {
+        "ROC-AUC": 0.6824,
+        "PR-AUC": 0.678,
+        "Brier": 0.2245,
+        "log loss": 0.6397,
+        "AUC fold spread": 0.009,
+        "cats ROC-AUC": 0.6665,
+        "dogs ROC-AUC": 0.6871
+      },
+      "F. C + rescuer pet count (offline only)": {
+        "ROC-AUC": 0.6941,
+        "PR-AUC": 0.6852,
+        "Brier": 0.2215,
+        "log loss": 0.6338,
+        "AUC fold spread": 0.0132,
+        "cats ROC-AUC": 0.6869,
+        "dogs ROC-AUC": 0.6919
+      }
+    },
+    "test_old_vs_new": {
+      "Day 3 model (no text), Day 3 cut-offs": {
+        "ROC-AUC": 0.695,
+        "PR-AUC": 0.691,
+        "Brier": 0.221,
+        "log loss": 0.632,
+        "Sponsor Me precision (all)": 0.707,
+        "Sponsor Me recall (all)": 0.459,
+        "Sponsor Me share (all)": 0.321,
+        "Sponsor Me precision (dogs)": 0.716,
+        "Sponsor Me recall (dogs)": 0.535,
+        "Sponsor Me share (dogs)": 0.395,
+        "Sponsor Me precision (cats)": 0.683,
+        "Sponsor Me recall (cats)": 0.33,
+        "Sponsor Me share (cats)": 0.215
+      },
+      "Step 3 model: B. + text score": {
+        "ROC-AUC": 0.699,
+        "PR-AUC": 0.693,
+        "Brier": 0.22,
+        "log loss": 0.63,
+        "Sponsor Me precision (all)": 0.71,
+        "Sponsor Me recall (all)": 0.504,
+        "Sponsor Me share (all)": 0.351,
+        "Sponsor Me precision (dogs)": 0.739,
+        "Sponsor Me recall (dogs)": 0.549,
+        "Sponsor Me share (dogs)": 0.393,
+        "Sponsor Me precision (cats)": 0.654,
+        "Sponsor Me recall (cats)": 0.427,
+        "Sponsor Me share (cats)": 0.291
+      }
+    },
+    "test_intervals": {
+      "new ROC-AUC": {
+        "2.5%": 0.673,
+        "median": 0.698,
+        "97.5%": 0.724
+      },
+      "old ROC-AUC": {
+        "2.5%": 0.666,
+        "median": 0.695,
+        "97.5%": 0.722
+      },
+      "AUC gain": {
+        "2.5%": -0.005,
+        "median": 0.004,
+        "97.5%": 0.014
+      },
+      "new log loss": {
+        "2.5%": 0.614,
+        "median": 0.63,
+        "97.5%": 0.647
+      },
+      "new Sponsor Me precision": {
+        "2.5%": 0.666,
+        "median": 0.709,
+        "97.5%": 0.748
+      },
+      "new Sponsor Me recall": {
+        "2.5%": 0.426,
+        "median": 0.503,
+        "97.5%": 0.569
+      },
+      "new cat Sponsor Me recall": {
+        "2.5%": 0.377,
+        "median": 0.426,
+        "97.5%": 0.476
+      }
+    },
+    "cat_dev_before_after": {
+      "before": [
+        0.680976430976431,
+        0.31638639030113413,
+        0.2100053031642213
+      ],
+      "after": [
+        0.6514320536258379,
+        0.41806804849432927,
+        0.290083082906134
+      ],
+      "floor": 0.65
+    }
+  }
+}

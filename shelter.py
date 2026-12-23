@@ -139,18 +139,15 @@ def assess_many(pets: list[dict], models: dict, meta: dict) -> pd.DataFrame:
         clean, warn = pc.check_inputs(pet, meta)
         cleaned.append(clean)
         warnings.append(warn)
-    X = pc.to_frame(cleaned, meta)
+    X = pc.to_frame(cleaned, meta, models.get("text_model"))
     p = pc.predict_slow(X, models, meta)
     contrib = models["explainer"].predict(X, pred_contrib=True)[:, :-1]
-    allowed = [j for j, f in enumerate(meta["features"]) if meta["reason_groups"][f] != "can change"]
-    names = meta.get("names", {})
     rows = []
     for i, clean in enumerate(cleaned):
-        tier = pc.tier_of(float(p[i]), meta)
-        j = max(allowed, key=lambda k: abs(contrib[i, k]))
-        f = meta["features"][j]
-        reason = (f"{meta['reason_names'][f].capitalize()} ({pc.value_text(f, clean, names)}) "
-                  f"{'adds to' if contrib[i, j] > 0 else 'shortens'} the wait")
+        tier = pc.tier_of(float(p[i]), meta, clean["Type"])
+        c = pc.reason_contribs(contrib[i], meta)
+        f = c.abs().idxmax()
+        reason = pc.reason_text(f, c[f], clean, meta) + " the wait"
         action = ("Add one clear photo first." if clean["PhotoAmt"] == 0 else pc.TIER_ACTIONS[tier][0])
         rows.append({"pet": clean, "chance": float(p[i]), "tier": tier, "reason": reason,
                      "action": action, "warnings": warnings[i]})
