@@ -1,11 +1,15 @@
 """AI Fur Good: a free helper for shelters. Run with: streamlit run app.py"""
+import html
+import io
 import math
 import time
 from pathlib import Path
 
+import pandas as pd
 import streamlit as st
 
 import petcore as pc
+import shelter as sh
 
 HERE = Path(__file__).parent
 LOGO_SVG = (HERE / "assets" / "logo.svg").read_text(encoding="utf-8")
@@ -50,7 +54,19 @@ div.stButton > button, div.stFormSubmitButton > button, div.stDownloadButton > b
   border-radius: 999px; min-height: 2.8rem; font-weight: 600;}}
 div.stFormSubmitButton > button {{font-size: 1.05rem;}}
 button:focus-visible, a:focus-visible {{outline: 3px solid {TEAL} !important; outline-offset: 2px; box-shadow: 0 0 0 6px #FFF8F1 !important;}}
+.afg-jump {{display: none;}}
+.afg-dgrid {{display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 6px 0 10px;}}
+.afg-dcard {{border: 2px solid; border-radius: 14px; padding: 10px 12px; background: #fff; font-size: 0.92rem;}}
+.afg-dcard .top {{display: flex; justify-content: space-between; align-items: baseline; gap: 8px;}}
+.afg-dcard .nm {{font-weight: 700; font-size: 1.05rem;}}
+.afg-dcard .pct {{font-family: 'Lilita One', sans-serif; font-size: 1.3rem;}}
+.afg-dcard .badge {{display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 0.78rem; font-weight: 700; margin: 2px 0 4px;}}
+.afg-dcard .why {{color: #3d4a4f;}}
+.afg-dcard .act {{color: #1F2A2E; margin-top: 3px;}}
+.afg-bar {{height: 10px; border-radius: 999px; background: #E6DCD3; overflow: hidden; margin: 6px 0 3px;}}
+.afg-bar span {{display: block; height: 100%; background: #2E7D4F;}}
 @media (max-width: 640px) {{
+  .afg-jump {{display: block; text-align: center; font-weight: 700; margin: 4px 0 8px; color: {TEAL};}}
   .afg-header {{padding: 12px 14px; gap: 12px;}}
   .afg-header svg {{width: 40px; height: 40px; flex-basis: 40px;}}
   .afg-header .name {{font-size: 1.6rem;}}
@@ -158,6 +174,8 @@ def gauge_svg(p: float, colour: str) -> str:
 
 def result_card(result: dict) -> str:
     colour, background, text_colour, next_step = TIER_STYLE[result["tier"]]
+    if result["tier"] == "Boost Candidate" and result["pet"]["PhotoAmt"] > 0:
+        next_step = "Next: share the adoption post below. The photo tips can help too."
     pct = round(result["chance"] * 100)
     return (f'<div class="afg-card" style="border-color:{colour}; background:{background};">'
             f'<div class="row"><div class="gauge">{gauge_svg(result["chance"], colour)}</div>'
@@ -180,7 +198,7 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 st.caption("Estimates come from past PetFinder.my listings and are not promises. Not affiliated with PetFinder.my.")
 
-tab_check, tab_impact, tab_about = st.tabs(["Check a pet", "Impact & cost", "About"])
+tab_check, tab_dash, tab_impact, tab_about = st.tabs(["Check a pet", "Dashboard", "Impact", "About"])
 
 with tab_check:
     left, right = st.columns([5, 6], gap="large")
@@ -189,7 +207,7 @@ with tab_check:
         with st.container(horizontal=True, gap="small"):
             for demo_name in pc.DEMO_PETS:
                 st.button(demo_name, on_click=set_demo, args=(demo_name,), width="content")
-            st.button("Start my own pet", on_click=start_blank, width="content", type="tertiary")
+            st.button("Start my own pet", on_click=start_blank, width="content", icon=":material/edit:")
 
         pet = st.session_state["pet"]
         with st.form("pet_form", border=True):
@@ -227,7 +245,8 @@ with tab_check:
                     qty = st.number_input("Pets in this listing", 1, 20, key="f_Quantity")
                     fee = st.number_input("Adoption fee (RM)", 0, 3000, key="f_Fee")
                     videos = st.number_input("Number of videos", 0, 8, key="f_VideoAmt")
-            submitted = st.form_submit_button("Check this pet", type="primary", use_container_width=True)
+            submitted = st.form_submit_button("Check this pet", type="primary", width="stretch")
+        st.markdown('<a class="afg-jump" href="#afg-result">See the result &#8595;</a>', unsafe_allow_html=True)
 
         if submitted:
             form_pet = {"Type": type_, "Name": name, "Age": age, "Breed1": breed, "Breed2": 0, "Gender": gender,
@@ -240,6 +259,7 @@ with tab_check:
             run_check(form_pet)
 
     with right:
+        st.markdown('<div id="afg-result"></div>', unsafe_allow_html=True)
         result = st.session_state.get("result")
         if not result:
             st.markdown('<div class="afg-placeholder"><b>Your result appears here.</b><br>Tap an example above, '
@@ -287,9 +307,9 @@ with tab_check:
                 st.caption("Check it, then use the copy icon at the top right of the box.")
                 st.code(post, language=None, wrap_lines=True)
                 st.link_button("Open in WhatsApp (you still press send)", pc.whatsapp_link(post),
-                               use_container_width=True)
+                               width="stretch")
                 if result["tier"] == "Sponsor Me" and st.button("Demo: pledge this sponsorship (no real payment)",
-                                                               key="pledge", use_container_width=True):
+                                                               key="pledge", width="stretch"):
                     st.session_state["pledges"] = st.session_state.get("pledges", 0) + 1
                     st.session_state["pledged_rm"] = st.session_state.get("pledged_rm", 0) + int(amount)
                 if st.session_state.get("pledges"):
@@ -306,7 +326,195 @@ with tab_check:
                 poster = pc.make_poster(result, photo_bytes)
                 st.image(poster, caption="Poster preview", width=340)
                 st.download_button("Download poster (PNG)", poster, file_name="poster.png", mime="image/png",
-                                   use_container_width=True)
+                                   width="stretch")
+
+def editor_columns(df: pd.DataFrame) -> dict:
+    """Friendly column titles; number and choice editors only where the column's values fit them."""
+    titles = {"name": "Name", "dog_or_cat": "Dog or cat", "age_months": "Age (months)", "gender": "Gender",
+              "main_breed": "Main breed", "photos": "Photos", "sterilised": "Sterilised",
+              "description": "Description", "monthly_goal_rm": "Goal (RM/month)",
+              "raised_rm": "Raised (RM/month)"}
+    choices = {"dog_or_cat": ["Dog", "Cat"], "gender": ["Male", "Female", "Mixed (group)"],
+               "sterilised": ["Yes", "No", "Not sure"]}
+    config = {}
+    for col in df.columns:
+        title = titles.get(col, col)
+        values = set(df[col].dropna().astype(str))
+        if col in choices and values <= set(choices[col]):
+            config[col] = st.column_config.SelectboxColumn(title, options=choices[col])
+        elif pd.api.types.is_numeric_dtype(df[col]):
+            config[col] = st.column_config.NumberColumn(title, min_value=0, step=1)
+        else:
+            config[col] = st.column_config.TextColumn(title)
+    return config
+
+
+def dash_card(r, money: bool = False) -> str:
+    colour, background, text_colour, _ = TIER_STYLE[r["tier"]]
+    pet = r["pet"]
+    name = html.escape(pet["Name"] or "Unnamed pet")
+    kind = pc.CHOICES["Type"].get(pet["Type"], "Pet")
+    top = (f'<div class="top"><span class="nm">{name}</span>'
+           f'<span class="pct" style="color:{text_colour};">{round(r["chance"] * 100)}%</span></div>'
+           f'<div>{kind}, {html.escape(pc.age_words(pet["Age"]))}</div>'
+           f'<span class="badge" style="background:{background}; color:{text_colour};">{r["tier"]}</span>')
+    if money:
+        goal, raised = int(r["monthly_goal_rm"]), int(r["raised_rm"])
+        share = 0 if goal <= 0 else min(raised / goal, 1)
+        body = (f'<div class="afg-bar"><span style="width:{share * 100:.0f}%;"></span></div>'
+                f'<div>RM {raised} of RM {goal} a month ({share * 100:.0f}%, entered by the shelter)</div>'
+                f'<div class="act">Still needed: <b>RM {max(goal - raised, 0)}</b> a month</div>')
+    else:
+        body = (f'<div class="why">{html.escape(r["reason"])}</div>'
+                f'<div class="act"><b>Next:</b> {html.escape(r["action"])}</div>')
+    return f'<div class="afg-dcard" style="border-color:{colour};">{top}{body}</div>'
+
+
+def read_csv_upload(data: bytes):
+    for enc in ("utf-8-sig", "latin-1"):
+        try:
+            return pd.read_csv(io.BytesIO(data), dtype=str, encoding=enc), ""
+        except UnicodeDecodeError:
+            continue
+        except Exception:
+            return None, "This file could not be read as a CSV. Please save it as CSV (comma separated) and try again."
+    return None, "This file could not be read as a CSV."
+
+
+with tab_dash:
+    st.subheader("Shelter dashboard")
+    st.caption("Check many pets at once and see who needs help first. Six made-up pets are filled in: change them, "
+               "add rows, or upload your own CSV (up to 200 pets). Nothing is stored, and a page refresh clears "
+               "the table, so use the download button at the bottom to keep your numbers.")
+    if "d_table" not in st.session_state:
+        st.session_state["d_table"] = sh.example_table()
+        st.session_state["d_ver"] = 0
+    with st.expander("Upload a CSV instead"):
+        st.download_button("Download the CSV template", sh.template_csv(), file_name="ai_fur_good_template.csv",
+                           mime="text/csv")
+        st.caption("Needed columns: name, dog_or_cat, age_months. Every other column is optional and uses the "
+                   "same values as the single-pet check when left empty.")
+        upload = st.file_uploader("Your CSV file (up to 200 pets, 1 MB)", type=["csv"], key="d_csv")
+        if upload is not None:
+            sig = (upload.name, upload.size)
+            if upload.size > 1_000_000:
+                st.error("That file is over 1 MB. Please split it into smaller files.")
+            elif st.session_state.get("d_sig") != sig:
+                df, err = read_csv_upload(upload.getvalue())
+                if err:
+                    st.error(err)
+                else:
+                    st.session_state["d_table"] = df
+                    st.session_state["d_ver"] += 1
+                    st.session_state["d_sig"] = sig
+    with st.container(horizontal=True, gap="small", vertical_alignment="bottom"):
+        goal_all = st.number_input("Same monthly goal for every pet (RM)", 0, 5000, sh.DEFAULT_GOAL_RM, step=10,
+                                   key="d_goal_all", width=220)
+        if st.button("Apply to all pets", key="d_apply"):
+            base = st.session_state.get("d_edited", st.session_state["d_table"]).copy()
+            base["monthly_goal_rm"] = goal_all
+            st.session_state["d_table"] = base
+            st.session_state["d_ver"] += 1
+        if st.button("Reset to the made-up pets", key="d_reset"):
+            st.session_state["d_table"] = sh.example_table()
+            st.session_state["d_ver"] += 1
+            st.session_state.pop("d_sig", None)
+    edited = st.data_editor(
+        st.session_state["d_table"], num_rows="dynamic", width="stretch", hide_index=True,
+        key=f"d_editor_{st.session_state['d_ver']}",
+        column_config=editor_columns(st.session_state["d_table"]))
+    st.caption("Swipe the table sideways to see every column. On a phone, editing is easier on a computer "
+               "or by uploading a CSV. Everything below updates as soon as the table changes.")
+    st.session_state["d_edited"] = edited
+    pets, money, problems, fatal = sh.read_table(edited, meta)
+    if fatal:
+        st.error(fatal)
+    else:
+        started = time.perf_counter()
+        ranked = sh.assess_many(pets, models, meta)
+        ranked["monthly_goal_rm"] = [m["monthly_goal_rm"] for m in money]
+        ranked["raised_rm"] = [m["raised_rm"] for m in money]
+        ranked = ranked.sort_values("chance", ascending=False, kind="stable").reset_index(drop=True)
+        took = (time.perf_counter() - started) * 1000
+        notes = problems + [f"{r['pet']['Name'] or 'Row ' + str(r['row'])}: {w}"
+                            for _, r in ranked.iterrows() for w in r["warnings"]]
+        if notes:
+            with st.expander(f"{len(notes)} value(s) were adjusted, please check"):
+                for note in notes[:50]:
+                    st.write("- " + note)
+        tot = sh.totals(ranked)
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Pets checked", tot["pets"])
+        m2.metric("Need a sponsor", tot["sponsor_pets"])
+        m3.metric("Monthly goal", f"RM {tot['goal']}")
+        m4.metric("Still needed", f"RM {tot['gap']}")
+        st.caption(f"Scored {tot['pets']} pets in {took:.0f} ms with the same model as the single-pet check. "
+                   "Goal and still needed count Sponsor Me pets only and cover the whole table, not the filter below. "
+                   "Raised amounts are typed by the shelter and not checked by the app. The app takes no payments.")
+
+        st.subheader("Who needs help first")
+        f1, f2 = st.columns([3, 2])
+        with f1:
+            show = st.pills("Show", ["All", "Sponsor Me", "Boost Candidate", "Fast Mover"], default="All",
+                            key="d_show") or "All"
+        with f2:
+            order = st.selectbox("Sort by", ["Highest chance of a long wait", "Oldest first", "Youngest first"],
+                                 key="d_sort")
+        view = ranked if show == "All" else ranked[ranked["tier"] == show]
+        if order != "Highest chance of a long wait":
+            ages = view["pet"].map(lambda p: p["Age"])
+            view = view.iloc[ages.argsort(kind="stable")[::-1 if order == "Oldest first" else 1]]
+        limit = len(view) if st.toggle("Show all pets", key="d_all", value=len(view) <= 12) else 12
+        if view.empty:
+            st.info("No pets in this group.")
+        else:
+            st.markdown('<div class="afg-dgrid">' + "".join(dash_card(r) for _, r in view.head(limit).iterrows())
+                        + "</div>", unsafe_allow_html=True)
+            if limit < len(view):
+                st.caption(f"Showing {limit} of {len(view)} pets.")
+
+        st.subheader("Sponsorship goals")
+        sponsor_rows = ranked[ranked["tier"] == "Sponsor Me"]
+        if sponsor_rows.empty:
+            st.info("No pet is in the Sponsor Me group right now.")
+        else:
+            st.markdown('<div class="afg-dgrid">' + "".join(dash_card(r, money=True) for _, r in sponsor_rows.iterrows())
+                        + "</div>", unsafe_allow_html=True)
+
+        st.subheader("Download")
+        with st.expander("Your shelter's details (added to the posts and posters)"):
+            d_shelter = st.text_input("Shelter name", max_chars=60, key="d_shelter")
+            d_link = st.text_input("Your official donation or sponsor page (https://..., optional)", max_chars=200,
+                                   key="d_link")
+            if d_link and not pc.clean_link(d_link):
+                st.warning("Only a plain https:// link is added, so this one was left out.")
+        shelter_info = {"shelter": st.session_state.get("d_shelter", ""), "link": st.session_state.get("d_link", "")}
+        k1, k2 = st.columns(2)
+        with k1:
+            st.download_button("Ranked list (CSV)", sh.ranked_csv(ranked, meta), file_name="ranked_pets.csv",
+                               mime="text/csv", width="stretch")
+            st.download_button("Your table, to keep your numbers (CSV)",
+                               edited.to_csv(index=False).encode("utf-8"), file_name="my_pets.csv",
+                               mime="text/csv", width="stretch")
+        with k2:
+            st.download_button("Sponsorship posts for all Sponsor Me pets (TXT)",
+                               sh.all_posts(ranked, meta, shelter_info) or "No Sponsor Me pets.",
+                               file_name="sponsorship_posts.txt", mime="text/plain", width="stretch",
+                               disabled=sponsor_rows.empty)
+            n_posters = min(len(sponsor_rows), sh.MAX_POSTERS)
+            if st.button(f"Make posters for {n_posters} of {len(sponsor_rows)} Sponsor Me pets", width="stretch",
+                         disabled=sponsor_rows.empty, key="d_make_zip"):
+                try:
+                    st.session_state["d_zip"] = sh.posters_zip(ranked, meta, shelter_info)
+                except Exception:
+                    st.session_state.pop("d_zip", None)
+                    st.error("The posters could not be made this time. Please try again.")
+            if st.session_state.get("d_zip"):
+                st.download_button("Download posters (ZIP)", st.session_state["d_zip"], file_name="posters.zip",
+                                   mime="application/zip", width="stretch", type="primary")
+        st.caption("Posts and posters are drafts: please check them before sharing. Phone numbers and email "
+                   "addresses are removed from descriptions.")
+
 
 with tab_impact:
     st.subheader("Impact for a shelter (illustrative)")
